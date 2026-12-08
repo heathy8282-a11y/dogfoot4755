@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f7f2">
+    <title>행운번호 - 로또 번호 추첨</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17231e;
+            --muted: #78827b;
+            --green: #16794c;
+            --green-dark: #105d3a;
+            --line: #e8ece7;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 32px 20px;
+            background:
+                radial-gradient(ellipse at 50% -20%, #dcefe1 0, transparent 48%),
+                #f5f7f2;
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+        }
+
+        button,
+        select {
+            font: inherit;
+        }
+
+        .page {
+            width: min(100%, 720px);
+            margin: 0 auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin: 7px 0 34px;
+            color: var(--green-dark);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--green);
+            color: white;
+            font-size: 17px;
+        }
+
+        .intro {
+            margin-bottom: 27px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(29px, 6vw, 40px);
+            letter-spacing: -0.07em;
+        }
+
+        .subtitle {
+            margin: 11px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .draw-card {
+            overflow: hidden;
+            border: 1px solid rgba(226, 233, 226, 0.9);
+            border-radius: 22px;
+            background: var(--surface);
+            box-shadow: 0 18px 55px rgba(35, 69, 48, 0.08);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 22px 26px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .round-label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .results {
+            display: grid;
+            gap: 0;
+            padding: 8px 26px;
+        }
+
+        .result-row {
+            display: grid;
+            grid-template-columns: 35px 1fr;
+            align-items: center;
+            gap: 12px;
+            min-height: 85px;
+            border-bottom: 1px solid #f0f2ef;
+        }
+
+        .result-row:last-child {
+            border-bottom: 0;
+        }
+
+        .row-number {
+            color: #a0aaa2;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .balls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: clamp(5px, 2vw, 12px);
+        }
+
+        .ball {
+            display: grid;
+            width: clamp(39px, 8vw, 50px);
+            aspect-ratio: 1;
+            place-items: center;
+            border: 1px solid rgba(0, 0, 0, 0.035);
+            border-radius: 50%;
+            color: #fff;
+            font-size: clamp(14px, 3vw, 17px);
+            font-weight: 800;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.08), 0 3px 7px rgba(24, 35, 28, 0.1);
+            animation: pop-in 260ms both;
+        }
+
+        .ball-1 { background: #f1bd42; }
+        .ball-2 { background: #5798dc; }
+        .ball-3 { background: #ed6a65; }
+        .ball-4 { background: #929ba5; }
+        .ball-5 { background: #71b879; }
+
+        @keyframes pop-in {
+            from { opacity: 0; transform: scale(0.7) translateY(5px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .empty-state {
+            display: grid;
+            min-height: 190px;
+            place-items: center;
+            color: #9aa39c;
+            text-align: center;
+        }
+
+        .empty-icon {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 26px 24px;
+            border-top: 1px solid var(--line);
+            background: #fcfdfb;
+        }
+
+        .count-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #5e6961;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        select {
+            min-height: 42px;
+            padding: 0 32px 0 13px;
+            border: 1px solid #dfe6df;
+            border-radius: 10px;
+            background-color: white;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+        }
+
+        .button {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 17px;
+            border: 0;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 800;
+            transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        .button:active {
+            transform: translateY(1px);
+        }
+
+        .button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid rgba(22, 121, 76, 0.25);
+            outline-offset: 2px;
+        }
+
+        .button-secondary {
+            border: 1px solid #e0e7e0;
+            background: #fff;
+            color: #59645c;
+        }
+
+        .button-secondary:hover {
+            background: #f4f7f3;
+        }
+
+        .button-primary {
+            background: var(--green);
+            color: white;
+            box-shadow: 0 5px 12px rgba(22, 121, 76, 0.18);
+        }
+
+        .button-primary:hover {
+            background: var(--green-dark);
+            box-shadow: 0 7px 16px rgba(22, 121, 76, 0.23);
+        }
+
+        .button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .message {
+            min-height: 22px;
+            margin: 12px 0 0;
+            color: var(--green-dark);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .message.error {
+            color: #b42318;
+        }
+
+        .notice {
+            margin: 19px 0 0;
+            color: #929b94;
+            font-size: 12px;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        @media (max-width: 520px) {
+            body { padding: 22px 14px; }
+            .brand { margin-bottom: 28px; }
+            .card-top { padding: 19px 18px; }
+            .results { padding: 6px 15px; }
+            .result-row { grid-template-columns: 25px 1fr; gap: 7px; min-height: 76px; }
+            .balls { gap: 4px; }
+            .ball { width: clamp(34px, 10vw, 42px); }
+            .controls { align-items: stretch; flex-direction: column; padding: 17px 18px 19px; }
+            .count-control { justify-content: space-between; }
+            .actions { display: grid; grid-template-columns: 1fr 1.4fr; }
+            .button { padding: 0 11px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="brand" aria-label="행운번호">
+            <span class="brand-mark" aria-hidden="true">幸</span>
+            <span>행운번호</span>
+        </div>
+
+        <header class="intro">
+            <p class="eyebrow">YOUR LUCKY NUMBERS</p>
+            <h1>오늘의 행운을 뽑아보세요</h1>
+            <p class="subtitle">버튼을 누르면 1부터 45까지의 번호 중<br>중복 없이 6개를 무작위로 뽑아드려요.</p>
+        </header>
+
+        <section class="draw-card" aria-labelledby="results-title">
+            <div class="card-top">
+                <h2 class="card-title" id="results-title">행운의 번호</h2>
+                <span class="round-label" id="draw-label">번호를 추첨해 주세요</span>
+            </div>
+            <div class="results" id="results" aria-live="polite" aria-label="추첨 결과">
+                <div class="empty-state">
+                    <div><span class="empty-icon" aria-hidden="true">🍀</span>아직 추첨한 번호가 없어요</div>
+                </div>
+            </div>
+            <div class="controls">
+                <label class="count-control" for="game-count">
+                    한 번에 뽑기
+                    <select id="game-count" aria-label="추첨할 게임 수">
+                        <option value="1">1게임</option>
+                        <option value="2">2게임</option>
+                        <option value="3">3게임</option>
+                        <option value="4">4게임</option>
+                        <option value="5">5게임</option>
+                    </select>
+                </label>
+                <div class="actions">
+                    <button class="button button-secondary" id="copy-button" type="button" disabled>
+                        <span aria-hidden="true">▢</span> 번호 복사
+                    </button>
+                    <button class="button button-primary" id="draw-button" type="button">
+                        <span aria-hidden="true">✦</span> 번호 추첨하기
+                    </button>
+                </div>
+            </div>
+        </section>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+        <p class="notice">추첨 결과는 참고용이며, 당첨을 보장하지 않습니다. 즐거운 마음으로 이용해 주세요!</p>
+    </main>
+
+    <script>
+        const resultsElement = document.getElementById("results");
+        const drawLabel = document.getElementById("draw-label");
+        const drawButton = document.getElementById("draw-button");
+        const copyButton = document.getElementById("copy-button");
+        const gameCount = document.getElementById("game-count");
+        const message = document.getElementById("message");
+        let latestGames = [];
+
+        function randomNumber(max) {
+            if (window.crypto && window.crypto.getRandomValues) {
+                const range = 256;
+                const limit = range - (range % max);
+                const values = new Uint8Array(1);
+                do {
+                    window.crypto.getRandomValues(values);
+                } while (values[0] >= limit);
+                return (values[0] % max) + 1;
+            }
+            return Math.floor(Math.random() * max) + 1;
+        }
+
+        function drawGame() {
+            const numbers = new Set();
+            while (numbers.size < 6) {
+                numbers.add(randomNumber(45));
+            }
+            return [...numbers].sort((a, b) => a - b);
+        }
+
+        function ballColor(number) {
+            if (number <= 10) return "ball-1";
+            if (number <= 20) return "ball-2";
+            if (number <= 30) return "ball-3";
+            if (number <= 40) return "ball-4";
+            return "ball-5";
+        }
+
+        function renderGames(games) {
+            resultsElement.replaceChildren();
+            games.forEach((numbers, index) => {
+                const row = document.createElement("div");
+                row.className = "result-row";
+                row.setAttribute("aria-label", `${index + 1}게임`);
+
+                const label = document.createElement("span");
+                label.className = "row-number";
+                label.textContent = `${String(index + 1).padStart(2, "0")}`;
+
+                const balls = document.createElement("div");
+                balls.className = "balls";
+                numbers.forEach((number, ballIndex) => {
+                    const ball = document.createElement("span");
+                    ball.className = `ball ${ballColor(number)}`;
+                    ball.textContent = String(number);
+                    ball.setAttribute("aria-label", `${number}번`);
+                    ball.style.animationDelay = `${(index * 6 + ballIndex) * 35}ms`;
+                    balls.append(ball);
+                });
+
+                row.append(label, balls);
+                resultsElement.append(row);
+            });
+        }
+
+        drawButton.addEventListener("click", () => {
+            latestGames = Array.from({ length: Number(gameCount.value) }, drawGame);
+            renderGames(latestGames);
+            drawLabel.textContent = `총 ${latestGames.length}게임`;
+            copyButton.disabled = false;
+            message.textContent = "";
+            message.classList.remove("error");
+        });
+
+        copyButton.addEventListener("click", async () => {
+            const text = latestGames
+                .map((numbers, index) => `${index + 1}게임: ${numbers.join(", ")}`)
+                .join("\n");
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const textarea = document.createElement("textarea");
+                    textarea.value = text;
+                    textarea.setAttribute("readonly", "");
+                    textarea.style.position = "fixed";
+                    textarea.style.opacity = "0";
+                    document.body.append(textarea);
+                    textarea.select();
+                    if (!document.execCommand("copy")) {
+                        throw new Error("Clipboard copy failed");
+                    }
+                    textarea.remove();
+                }
+                message.textContent = "추첨 번호를 클립보드에 복사했어요.";
+                message.classList.remove("error");
+            } catch (error) {
+                message.textContent = "복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.";
+                message.classList.add("error");
+            }
+        });
+    </script>
+</body>
+</html>
